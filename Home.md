@@ -7,7 +7,7 @@ Pico GPU is a standalone app to create GPU-based programs interactively. It is p
 # Specifications
 
 Pico GPU specification are:
-- 640x480 resolution, with 24 bit depth and 8 bit stencil
+- 640x480 resolution at 60FPS, with 24 bit depth and 8 bit stencil
 - 300KB gpu memory to load your textures, buffers, code and shaders
 - complete support for vertex & fragment buffers
 - support blending, culling, depth, stencil, color mask, clipping
@@ -18,4 +18,27 @@ Pico GPU specification are:
 
 # Introduction
 
+In order to get started with Pico GPU, let's explain the main interface elements first (see picture above);
+
+- **Code**: this allows you to edit your CPU code. The CPU code is run once when you start your app, then the `update()` function is called every frame. The CPU code will execute GPU draw calls in order to display things on screen.
+- **Render** : in the top right of the window, you can see your app being rendered. The app will restart when you change the code, a shader, the memory, etc.
+- **Log** : at the bottom right of the window, you can log what you want using the `trace()` command in your CPU code.
+- **Shaders** : in this section, you can edit your different shaders. You can have up to 16 different shaders, and they can be referenced by number in your CPU code when using `setShader()` or `setShaders()` functions. Pico GPU uses runtime shader assembling you can actually have more than 16 shaders by combining different shaders when performing a draw. See *Shaders* section below for more details.
+- **Memory** : your Pico GPU can use up to 300KB of memory. You can have up to 16 different memory buffers to store textures, vertex or index buffers, but also render targets or depth textures. See *Memory* section below for more details.
+- **Samples** : Pico GPU comes with some samples that you can edit and modify freely to experiment with shaders.
+- **Run** : you can press `F5` to run your app at any time, it will start immediately. Use `Esc` to exit and return to edit mode. Using Ctrl+F5 can start it in fullscreen (if run with HashLink).
+- **Save/Load** : you can load & save your app as a PNG file that will contain all your app source data. If you want to Save as a new file you can hold Ctrl when clicking Save. You can also use Ctrl+S at any time to save your app.
+
+# Code
+
 TBC
+
+# Memory
+
+TBC
+
+# Shaders
+
+TBC
+
+
