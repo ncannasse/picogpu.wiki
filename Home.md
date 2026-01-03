@@ -41,4 +41,8 @@ TBC
 
 TBC
 
+# Custom Save Screenshot
+
+When saving, the `screenshot()` function will be used instead of `update()` if it exists, allowing you to display a custom screen that will be used for your save PNG.
+
 
