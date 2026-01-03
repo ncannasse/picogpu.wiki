@@ -1,4 +1,4 @@
-# About
+# Pico GPU
 
 <img width="642" height="512" alt="image" src="https://github.com/user-attachments/assets/2a8b1181-5a98-4bc4-854b-c779797a6591" />
 
