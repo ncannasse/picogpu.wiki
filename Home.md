@@ -1,6 +1,6 @@
 # Pico GPU
 
-Pico GPU is a standalone app to create GPU-based programs interactively. It is perfect to create small games or demos using GPU shaders.
+Pico GPU is a 300KB memory GPU intended to learn, experiment and have fun with shaders. It is perfect to easily create small demos or games involving 3D rendering.
 
 <img width="642" height="512" alt="image" src="https://github.com/user-attachments/assets/2a8b1181-5a98-4bc4-854b-c779797a6591" />
 
