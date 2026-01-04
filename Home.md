@@ -51,6 +51,15 @@ function update() {
 }
 ```
 
+### Drawing
+
+In order to draw things on screen, you need to do the following:
+- configure your draw call with functions such as `cull()`
+- select your shaders using `selectShader` or `selectShaders`. See *Shaders* section below for more details. 
+- set the shader parameters with `setParam` and `setGlobal`
+- set the camera with `setCamera`
+- perform one or several draw calls with `draw()` or `drawInstance()` using one or several buffers that contains your GPU data.
+
 ### API
 
 In order to know what are the functions you can use, you have access to the following:
@@ -64,7 +73,19 @@ When saving, the `function screenshot() {}` function will be called instead of `
 
 # Memory
 
-TBC
+PicoGPU allows to create up to 16 cpu-gpu data banks, with up to 300KB of total memory.
+These data banks can be used:
+- as CPU memory, they can be read and written
+- as GPU memory, for representing a vertex or index buffer
+- as GPU memory, for representing a texture
+
+<img width="646" height="495" alt="image" src="https://github.com/user-attachments/assets/09f23286-d455-4bfa-aae9-ad3459085e76" />
+
+There are several types of data banks:
+- **Unknown** is empty data bank that can be initialized
+- **I32** contains an array of 32 bit integer values.
+- **F32** contains an array of 32 bit float values.
+- **Texture** is a reference to texture pixels, additionally to a width,height and pixel format.
 
 # Shaders
 
