@@ -82,10 +82,25 @@ These data banks can be used:
 <img width="646" height="495" alt="image" src="https://github.com/user-attachments/assets/09f23286-d455-4bfa-aae9-ad3459085e76" />
 
 There are several types of data banks:
-- **Unknown** is empty data bank that can be initialized
+- **Undef** is empty data bank that can be initialized
 - **I32** contains an array of 32 bit integer values.
 - **F32** contains an array of 32 bit float values.
 - **Texture** is a reference to texture pixels, additionally to a width,height and pixel format.
+
+You can initialize a memory bank by switching its type. Click on the **Undef** (or other type) button and select the type you want.
+
+In **I32** and **F32** mode, there are two possible syntax: either `[1,-1,0,4...]` with one number per element or `[0][256]` for an array of 256 elements all initialized with 0. If you are using one number per element, you can adjust the display stride (number of elements per line) with the `+` and `-` buttons.
+
+The **Size** is the amount of memory for this bank. It will be 4 bytes per array element or texture pixel.
+
+### Loading Memory
+
+You can load your memory bank in code using `loadMemory(index)` with index being 0 to 15 slot index of your memory bank.
+Once a memory bank is loaded, you can read/write it with CPU code `setI32/setF32` and other methods. You can then convert the memory bank to a texture using `bank.getTexture()`, or use the shortcut `loadTexture(index)` which is similar to `loadMemory(index).getTexture()`.
+
+### Memory buffers
+
+When drawing, your buffer memory layout must match your shader input. So if you have two inputs `@input var pos : Vec3` and `@input var uv : Vec2` then you need to have 5 float32 per pertex, in the order declared in your shader.
 
 # Shaders
 
