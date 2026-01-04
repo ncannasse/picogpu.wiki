@@ -100,7 +100,7 @@ Once a memory bank is loaded, you can read/write it with CPU code `setI32/setF32
 
 ### Memory buffers
 
-When drawing, your buffer memory layout must match your shader input. So if you have two inputs `@input var pos : Vec3` and `@input var uv : Vec2` then you need to have 5 float32 per pertex, in the order declared in your shader.
+When drawing, your buffer memory layout must match your shader input. So if you have two inputs `@input var pos : Vec3` and `@input var uv : Vec2` then you need to have 5 float32 per pertex, in the order declared in your shader. For index buffers, it's one I32 per index.
 
 # Shaders
 
