@@ -31,7 +31,36 @@ In order to get started with Pico GPU, let's explain the main interface elements
 
 # Code
 
-TBC
+The code input follows the [Haxe](https://haxe.org) syntax and is run using the [HScript](https://github.com/HaxeFoundation/hscript) interpreter.
+
+### Syntax
+
+You can read a complete syntax guide in [haxe manual](https://haxe.org/manual/expression.html), but if you are familiar with C or Javascript, this should be pretty straightforward.
+
+Please note that PicoGPU code is type checked, so you will get an error if you use an invalid identifier or make type errors additionally to syntax errors. The errors are displayed in real time as you type, so no need for compilation.
+
+### Execution
+
+When something is modified, the PicoGPU code will get executed. Then every frame the `update()` function will be called, so you can display one frame. Here's a small example that will simply clear the screen every frame:
+
+```
+var time = 0.;
+function update() {
+    time += 1/60;
+    clear(vec4(time%1));
+}
+```
+
+### API
+
+In order to know what are the functions you can use, you have access to the following:
+- all methods that are part of the `PicoApi` class can be accessed globally. See list **here** (TODO)
+- The `Key`, `Blend`, `Compare`, `Stencil` and `Math` classes are also globally accessible
+- The `trace()` function can add something to the log, for debugging purposes.
+
+### Screenshot
+
+When saving, the `function screenshot() {}` function will be called instead of `update()` if it exists, allowing you to display a custom screen that will be used for your save PNG.
 
 # Memory
 
@@ -41,8 +70,5 @@ TBC
 
 TBC
 
-# Custom Save Screenshot
-
-When saving, the `screenshot()` function will be used instead of `update()` if it exists, allowing you to display a custom screen that will be used for your save PNG.
 
 
