@@ -149,4 +149,8 @@ function fragment() {
 
 You can try this sample by loading the **Sound** sample.
 
+Or if you prefer a more old 8-bit style square wave:
 
+```haxe
+sound = t.fract() > 0.5 ? 1 : 0;
+```
