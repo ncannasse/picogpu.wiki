@@ -9,6 +9,7 @@ Pico GPU is a 300KB memory GPU intended to learn, experiment and have fun with s
 Pico GPU specification are:
 - 640x480 resolution at 60FPS, with 24 bit depth and 8 bit stencil
 - 300KB gpu memory to load your textures, buffers, code and shaders
+- 4 channels Mono 32 bit sound synthesis (using GPU shaders)
 - complete support for vertex & fragment buffers
 - support blending, culling, depth, stencil, color mask, clipping
 - support render targets and instancing
@@ -106,5 +107,46 @@ When drawing, your buffer memory layout must match your shader input. So if you 
 
 TBC
 
+# Sound
+
+In order to synthetize sound & musics, you have a single function that allows you to assign a shader to one of the four sound channels:
+`setChannel(0,1)` will assign the shader 1 to the sound channel 0.
+
+The shader will then need to generate some data by writing the `sound` variable with a value between -1 and 1.
+
+Here's a very simple single-note 440Hz sound shader:
+
+```haxe
+var time : Float;
+var sound : Float;
+function fragment() {
+    var t = time * 440;
+    sound = sin(t.fract() * 2 * PI);
+}
+```
+
+### Playing notes
+
+And here's a more complex one playing several notes:
+
+```haxe
+var time : Float;
+var sound : Float;
+
+// the partition (3 notes)
+var notes = [0,1,2,2,0,1,2,2,0,2,1,0,1,2];
+// the frequency of each note
+var freq = [440,349,293];
+// the number of notes played per second
+var bpm = 4;
+
+function fragment() {
+	var n = notes[int(time*bpm)%notes.length];
+	var t = freq[n] * time;
+	sound = sin(t.fract() * PI * 2);
+}
+```
+
+You can try this sample by loading the **Sound** sample.
 
 
