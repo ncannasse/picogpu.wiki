@@ -226,7 +226,96 @@ When drawing, your buffer memory layout must match your shader input. So if you 
 
 # Shaders
 
-TBC
+This is a simple shader:
+
+```haxe
+@input var pos : Vec3;
+@global var cameraViewProj : Mat4;
+
+var outputPosition : Vec4;
+var outputColor : Vec4;
+
+function vertex() {
+	outputPosition = vec4(pos,1) * cameraViewProj;
+}
+
+function fragment() {
+	outputColor = vec4(1);
+}
+```
+
+Drawing 3D content on screen will be performed in several steps:
+
+First, the **vertexes buffer** that you pass as parameter to the `draw()` call contain several vertex. Each of these vertex will go through the **vertex shader** first.
+
+For each vertex, the data is extracted from the vertexes buffer based on the `@input` shader variables. In this shader case, we expect the vertex buffer to contain three floats (X,Y,Z) per vertex, which will be loaded into the `pos` variable.
+
+Then for each vertex, the `function vertex()` is called inside the shader. This is called the **vertex shader**. Please note that shaders are executed by the GPU, so the code here is slightly different than in your application code.
+
+The role of the **vertex shader** is to transform each vertex coordinate from a 3D position into a 2D one that is on screen. This is performed by the operation `vec4(pos,1) * cameraViewProj` which will expand the (X,Y,Z) into (X,Y,Z,1) vector, then multiply it by the camera view and projection matrix to get a new 2D position (X,Y,Z,W). The X and Y coordinates are screen coordinates in the [-1,1] range, (0,0) beeing the center of the screen. And the Z and W coordinates are used for perspective correction and depth calculus. Once you have written the `outputPosition` the vertex shader has finished its job.
+
+Once three vertex have been projected in 2D screen coordinates, they form a triangle and this triangle will be rasterized on screen, pixel by pixel. In order to compute the color of each pixel, we need to use a **fragment shader** (also called *pixel shader*).
+
+In our example, for each pixel we will return the white opaque pixel which is (1,1,1,1), as four values between [0-1] in RGBA values.
+You can change it to `vec4(1,0,0,1)` to have an opaque red for example.
+
+### Testing
+
+In order to test this shader, you can use the following code:
+
+```haxe
+// setup the camera
+var m = mat4();
+m.rotate(1,2,3);
+m.translate(0,0,4);
+setCamera(m);
+// draw every frame
+function update() {
+	var buf = loadBuffer(0);
+	setShader(0);
+	draw(buf);
+}
+```
+
+And you need to set the Memory 0 bank to F32 and enter the following value that will represent a 3D cube (X,Y,Z) x 12 faces = 36 values.
+
+```
+[
+-0.5, -0.5, -0.5, 0.5, -0.5, -0.5, 0.5, -0.5, 0.5, 
+-0.5, -0.5, -0.5, 0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 
+0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, 0.5, 0.5, 
+0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0.5, -0.5, 0.5, 
+-0.5, -0.5, 0.5, 0.5, -0.5, 0.5, 0.5, 0.5, 0.5, 
+-0.5, -0.5, 0.5, 0.5, 0.5, 0.5, -0.5, 0.5, 0.5, 
+-0.5, -0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, -0.5, 
+-0.5, -0.5, -0.5, -0.5, -0.5, 0.5, -0.5, 0.5, 0.5, 
+-0.5, 0.5, -0.5, 0.5, 0.5, 0.5, 0.5, 0.5, -0.5, 
+-0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 
+-0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, -0.5, -0.5, 
+-0.5, -0.5, -0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, 
+]
+```
+
+### Textures
+
+Texture are images that are stored on the GPU that can be read, usually in the fragment shader, in order to display some pixels on the triangle.
+
+In order to read a texture, you need first to add an image to the Memory bank #1. Open it and change from `Undef` to `Texture`. Choose a texture that is not too big for PicoGPU memory. Then add the following line in your `update()` function before the `draw()` and after the `setShader(0)`:
+
+```haxe
+setParam("tex",loadTexture(0));
+```
+
+And change your fragment shader with the following code:
+
+```haxe
+@param var tex : Sampler2D;
+
+function fragment() {
+	outputColor = tex.get(vec2(0));
+}
+```
+
 
 # Sound
 
