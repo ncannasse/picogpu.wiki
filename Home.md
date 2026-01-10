@@ -342,7 +342,7 @@ function fragment() {
 }
 ```
 
-In order to correctly map all of the faces of your cube, you will need appropriate UV coordinates per vertex in your **vertexex buffer**.
+In order to correctly map all of the faces of your cube, you will need appropriate UV coordinates per vertex in your **vertexes buffer**.
 
 # Sound
 
