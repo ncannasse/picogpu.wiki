@@ -2,14 +2,14 @@
 
 Pico GPU is a 300KB memory GPU intended to learn, experiment and have fun with shaders. It is perfect to easily create small demos or games involving 3D rendering.
 
-<img width="642" height="512" alt="image" src="https://github.com/user-attachments/assets/2a8b1181-5a98-4bc4-854b-c779797a6591" />
+<img width="640" height="480" alt="image" src="https://github.com/user-attachments/assets/252542a2-fb4d-48bd-a4f9-e15ec9916a24" />
 
 # Specifications
 
 Pico GPU specification are:
 - 640x480 resolution at 60FPS, with 24 bit depth and 8 bit stencil
 - 300KB gpu memory to load your textures, buffers, code and shaders
-- 4 channels Mono 32 bit sound synthesis (using GPU shaders)
+- 4 channels Mono 32 bit sound synthesis at 48 KHz (using GPU shaders)
 - complete support for vertex & fragment buffers
 - support blending, culling, depth, stencil, color mask, clipping
 - support render targets and instancing
@@ -64,13 +64,34 @@ In order to draw things on screen, you need to do the following:
 ### API
 
 In order to know what are the functions you can use, you have access to the following:
-- all methods that are part of the `PicoApi` class can be accessed globally. See list **here** (TODO)
+- all methods that are part of the `PicoApi` class can be accessed globally. See list [here](#code-api)
 - The `Key`, `Blend`, `Compare`, `Stencil` and `Math` classes are also globally accessible
 - The `trace()` function can add something to the log, for debugging purposes.
 
 ### Screenshot
 
 When saving, the `function screenshot() {}` function will be called instead of `update()` if it exists, allowing you to display a custom screen that will be used for your save PNG.
+
+# Code API
+
+This is a complete list of the available API functions:
+
+### Memory
+
+- `loadBuffer(index:Int):Buffer` : Load the memory buffer at the given Memory index [0-15].
+- `loadTexture(index:Int):Texture` : Load the texture from the memory buffer at the given Memory index.
+- `loadStorage(name:String):Buffer` : Load a 256 bytes persistent storage buffer with the given unique name. This can be used to save your game progression. The buffer will be saved on the local browser/computer for all apps and can be read or written by other apps so make sure to have a unique specific name such as `author(game-name)`.
+
+### Shaders
+
+- `setShader(index:Int) : Void` : set the current shader used for drawing. The index is [0-15], one of the 16 shaders defined for your program.
+- `setShaders(shaders:Array<Int>) : Void` : set the current shaders a combination of several shaders. This can be used to separate vertex & fragment shaders, or add special effects that only affect some intermediary calculus.
+- `setParam(name:String,value:*) : Void` : set the parameter for current shader(s) that was set with `setShader`. Parameters are declared in shaders with `@param` and served as configuring the shader. The value can be an Int, Float, Vector, Matrix, Texture, Buffer, etc. It must match the shader declaration type or an error might occur when drawing. It is not possible to set a sound shader parameter, so use setGlobal instead.
+- `setGlobal(name:String,value:*) : Void` : this is similar to shader parameters except that globals are shared among all shaders and must be declared in shaders with `@global`.
+- `setCamera(m:Matrix,?fovY=25.0) : Void` : this will set the global `cameraViewProj` with a correct perspective matrix with given vertical field of view angle (`fovY`). The `m` matrix gives the camera position and rotation. This is an utility function and you can directly set the `cameraViewProj` yourself.
+
+### Drawing
+
 
 # Memory
 
@@ -88,7 +109,7 @@ There are several types of data banks:
 - **F32** contains an array of 32 bit float values.
 - **Texture** is a reference to texture pixels, additionally to a width,height and pixel format.
 
-You can initialize a memory bank by switching its type. Click on the **Undef** (or other type) button and select the type you want.
+You can initialize a memory bank by switching its type. Click on the **Undef** (or other type) button and select the type you want. You can also select **Import** in order to import either a WAV file (which will be converted to a 48Khz F32 buffer) or any binary file (which will be kept as raw **I32** bytes).
 
 In **I32** and **F32** mode, there are two possible syntax: either `[1,-1,0,4...]` with one number per element or `[0][256]` for an array of 256 elements all initialized with 0. If you are using one number per element, you can adjust the display stride (number of elements per line) with the `+` and `-` buttons.
 
@@ -154,3 +175,7 @@ Or if you prefer a more old 8-bit style square wave:
 ```haxe
 sound = step(0.5,t.fract());
 ```
+
+### Playing custom sounds
+
+In order to play WAV sounds, you must first import them into a Memory Buffer. Use the Memory **Import** function to convert the WAV into the corresponding 32 bit F32 buffer. Then you can read this buffer in your shader to output it into the sound channel. An example of this can be found in the `Sound` Sample.
