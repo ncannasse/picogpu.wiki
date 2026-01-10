@@ -78,19 +78,62 @@ This is a complete list of the available API functions:
 
 ### Memory
 
-- `loadBuffer(index:Int):Buffer` : Load the memory buffer at the given Memory index [0-15].
-- `loadTexture(index:Int):Texture` : Load the texture from the memory buffer at the given Memory index.
-- `loadStorage(name:String):Buffer` : Load a 256 bytes persistent storage buffer with the given unique name. This can be used to save your game progression. The buffer will be saved on the local browser/computer for all apps and can be read or written by other apps so make sure to have a unique specific name such as `author(game-name)`.
+- `loadBuffer(buffer:Int):Buffer`<br>Load the memory buffer at the given Memory index [0-15].
+- `loadTexture(buffer:Int):Texture`<br>Load the texture from the memory buffer at the given Memory index.
+- `loadStorage(name:String):Buffer`<br>Load a 256 bytes persistent storage buffer with the given unique name. This can be used to save your game progression. The buffer will be saved on the local browser/computer for all apps and can be read or written by other apps so make sure to have a unique specific name such as `author(game-name)`.
 
 ### Shaders
 
-- `setShader(index:Int) : Void` : set the current shader used for drawing. The index is [0-15], one of the 16 shaders defined for your program.
-- `setShaders(shaders:Array<Int>) : Void` : set the current shaders a combination of several shaders. This can be used to separate vertex & fragment shaders, or add special effects that only affect some intermediary calculus.
-- `setParam(name:String,value:*) : Void` : set the parameter for current shader(s) that was set with `setShader`. Parameters are declared in shaders with `@param` and served as configuring the shader. The value can be an Int, Float, Vector, Matrix, Texture, Buffer, etc. It must match the shader declaration type or an error might occur when drawing. It is not possible to set a sound shader parameter, so use setGlobal instead.
-- `setGlobal(name:String,value:*) : Void` : this is similar to shader parameters except that globals are shared among all shaders and must be declared in shaders with `@global`.
-- `setCamera(m:Matrix,?fovY=25.0) : Void` : this will set the global `cameraViewProj` with a correct perspective matrix with given vertical field of view angle (`fovY`). The `m` matrix gives the camera position and rotation. This is an utility function and you can directly set the `cameraViewProj` yourself.
+- `setShader(shader:Int)`<br>Set the current shader used for drawing. The `shader` index is a [0-15] integer, one of the 16 shaders defined for your program.
+- `setShaders(shaders:Array<Int>)`<br>Set the current shaders a combination of several shaders. This can be used to separate vertex & fragment shaders, or add special effects that only affect some intermediary calculus.
+- `setParam(name:String,value:*)`<br>Set the parameter for current shader(s) that was set with `setShader`. Parameters are declared in shaders with `@param` and served as configuring the shader. The value can be an Int, Float, Vector, Matrix, Texture, Buffer, etc. It must match the shader declaration type or an error might occur when drawing. It is not possible to set a sound shader parameter, so use setGlobal instead.
+- `setGlobal(name:String,value:*)`<br>This is similar to shader parameters except that globals are shared among all shaders and must be declared in shaders with `@global`.
+- `setCamera(m:Matrix,?fovY:Float=25)`<br>This will set the global `cameraViewProj` with a correct perspective matrix with given vertical field of view angle (`fovY`). The `m` matrix gives the camera position and rotation. This is an utility function and you can directly set the `cameraViewProj` yourself.
+
+### Controls
+
+- `button() : Bool`<br>Tells if the main button is active. This can be the `E` or `Space` keys, or the pad `A` or `X` buttons, or the left mouse click.
+- `button2() : Bool`<br>Tells if the secondary button is active. This can be the `R` or `Enter` keys, or the pad `B` or `Y` buttons, or the right mouse click.
+- `dirX() : Float`<br>Tells the X direction we are moving. This can be with horizontal movement with keyboard `WASD` or arrow keys, or the game pad analog control (which will return values that can be < 1) or dpad.
+- `dirY() : Float`<br>Similar to `dirX()` but gives the vertical direction.
+- `mouseX() : Int`<br>Gives the mouse X position on screen.
+- `mouseY() : Int`<br>Gives the mouse Y position on screen.
 
 ### Drawing
+
+- `draw(buffer:Buffer)`<br>perform a draw call using the current selected shader and the given vertex buffer that contains vertex data. See [shaders](#shaders-1) to understand the structure of the buffer.
+- `draw(buffer:Buffer,index:Buffer)`<br>same a `draw(buffer)` but use a index buffer that will store three I32 for each triangle. This allows to reuse the vertices in several triangles without having them repeated in the vertex buffer.
+- `draw(buffer:Buffer,?index:Buffer,?startTri:Int=0,?drawTri:Int=-1)`<br>This is the complete signature of the `draw()` function, you can additionally draw a sub part of the buffer by specifying a starting triangle as `startTri` and the number of triangles to draw in `drawTri`
+- `drawInstance(buffer:Buffer,instanceBuffer:Buffer,count:Int,?index:Buffer)`<br>This allows you to perform several draw in a single call. All `@perInstance` shader parameters are stored in the `instanceBuffer` and `count` tells how many instances to draw. See the `DrawInstanced` sample for a complete tutorial. The main advantage of `drawInstance` is better performances for static data that needs to be draw every frame.
+- `clear(color:Vec4)`<br>Clear the current target texture with the given RGBA color value.
+- `clearDS(?depth:Float,?stencil:Int)`<br>Clear, the depth and/or stencil values for the current target texture.
+
+### Drawing Configuration
+
+These functions allow you to customize the way the drawing calls will render on the screen.
+
+- `cull(face:Int)`<br>Change the face culling for the draw calls. You can use `cull(0)` to disable culling, so your triangle will be draw from both faces, or `cull(1)` so that all forward facing triangles will be discarded, or `cull(-1)` to discard backward facing triangles.
+- `blend(src:Blend,dst:Blend)`<br>change the blending between the source (your shader pixel) and the destination (the target pixel it blends with).<br>
+  This will do the formula `outputColor = shaderPixel * srcBlend + currentPixel * dstBlend`.<br>
+  For instance to have opaque pixels, you can do `blend(Blend.ONE,Blend.ZERO)` which will do `outputColor = shaderPixel * 1 + currentPixel * 0 = shaderPixel`.<br>
+  Or if you want to perform transparency based on the alpha value of your shader pixel, use `blend(Blend.SRC_ALPHA,Blend.ONE_MINUS_SRC_ALPHA)` which will do `outputColor = shaderPixel * shaderPixel.a + currentPixel * (1 - shaderPixel.a)`.<br>
+  There are many other combinations available with the different blending values.
+- `colorMask(mask:Int)`<br>Change which RGBA channels are written in the output texture. For instance `colorMask(1)` will only write the red channel, `colorMask(10)` will write the alpha (8) and green (2) channels, and `colorMask(15)` will write all RGBA channels.
+- `clip(x:Int=0,y:Int=0,width:Int=-1,height:Int-1)`<br>Set a rectangle that will restrict all draw calls to this area. Every pixel outside will be discarded.
+- `depth(comp:Compare,write:Bool=true)`
+- `stencil(op:StencilOp,fail:StencilOp,pass:StencilOp,front:Bool=true)`
+- `stencilFunc(comp:Compare,reference:Int=0,readMask:Int=0xFF,writeMask:Int=0xFF)`
+- `setTarget(?t:Texture,?depth:Buffer)`<br>Change the rendering so all further draw operations are done on the target texture. If `depth` is specified, then this will also attach a depth buffer to the target texture.<br>Use `setTarget()` to return to the drawing on screen and default depth buffer.
+
+### Sound
+
+- `setChannel(channel:Int,shader:Int)`<br>Set the shader for the given sound channel. `channel` is a [0-3] index for one of the 4 sound channels. `shader` is an index for a shader writing the `sound` Float variable. You can set the shader to `-1` to disable the sound channel.
+
+### Maths
+
+### Buffer Object
+
+### Texture Object
 
 
 # Memory
@@ -109,7 +152,9 @@ There are several types of data banks:
 - **F32** contains an array of 32 bit float values.
 - **Texture** is a reference to texture pixels, additionally to a width,height and pixel format.
 
-You can initialize a memory bank by switching its type. Click on the **Undef** (or other type) button and select the type you want. You can also select **Import** in order to import either a WAV file (which will be converted to a 48Khz F32 buffer) or any binary file (which will be kept as raw **I32** bytes).
+You can initialize a memory bank by switching its type. Click on the **Undef** (or other type) button and select the type you want.
+
+You can also select **Import** in order to import either a WAV file (which will be converted to a 48Khz F32 buffer) or any binary file (which will be kept as raw **I32** bytes).
 
 In **I32** and **F32** mode, there are two possible syntax: either `[1,-1,0,4...]` with one number per element or `[0][256]` for an array of 256 elements all initialized with 0. If you are using one number per element, you can adjust the display stride (number of elements per line) with the `+` and `-` buttons.
 
