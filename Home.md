@@ -82,6 +82,12 @@ This is a complete list of the available API functions:
 - `loadTexture(buffer:Int):Texture`<br>Load the texture from the memory buffer at the given Memory index.
 - `loadStorage(name:String):Buffer`<br>Load a 256 bytes persistent storage buffer with the given unique name. This can be used to save your game progression. The buffer will be saved on the local browser/computer for all apps and can be read or written by other apps so make sure to have a unique specific name such as `author(game-name)`.
 
+### Log
+
+- `trace(arg1:*,?arg2:*,...)`<br>Output any number of values to the log. This will also display the current script line number.
+- `error(value:*)`<br>Output an error in red in the log. Do not repeat if the same error is already the latest log message.
+- `stop()`<br>Stop the app execution.
+
 ### Shaders
 
 - `setShader(shader:Int)`<br>Set the current shader used for drawing. The `shader` index is a [0-15] integer, one of the 16 shaders defined for your program.
@@ -120,10 +126,12 @@ These functions allow you to customize the way the drawing calls will render on 
   There are many other combinations available with the different blending values.
 - `colorMask(mask:Int)`<br>Change which RGBA channels are written in the output texture. For instance `colorMask(1)` will only write the red channel, `colorMask(10)` will write the alpha (8) and green (2) channels, and `colorMask(15)` will write all RGBA channels.
 - `clip(x:Int=0,y:Int=0,width:Int=-1,height:Int-1)`<br>Set a rectangle that will restrict all draw calls to this area. Every pixel outside will be discarded.
-- `depth(comp:Compare,write:Bool=true)`
-- `stencil(op:StencilOp,fail:StencilOp,pass:StencilOp,front:Bool=true)`
-- `stencilFunc(comp:Compare,reference:Int=0,readMask:Int=0xFF,writeMask:Int=0xFF)`
+- `depth(comp:Compare,write:Bool=true)`<br>
 - `setTarget(?t:Texture,?depth:Buffer)`<br>Change the rendering so all further draw operations are done on the target texture. If `depth` is specified, then this will also attach a depth buffer to the target texture.<br>Use `setTarget()` to return to the drawing on screen and default depth buffer.
+- `showTexture(tex:Texture)`<br>After finishing the update, will display the given texture on screen instead of the default output. This can be used as a shortcut to show a texture without a draw() or for debugging purposes to display what was draw into a render target.
+- `stencil(op:StencilOp,fail:StencilOp,pass:StencilOp,front:Bool=true)`<br>Change the stencil operations for one of the two faces. Stencil operation are a complex but powerful way to display or hide some pixels based on previous draw calls. We won't document here the details on how to use stencil in details, but you can easily find some tutorials on the web.
+- `stencilFunc(comp:Compare,reference:Int=0,readMask:Int=0xFF,writeMask:Int=0xFF)`)`<br>Change the stencil comparison function, reference value and read & write bit masks.
+ 
 
 ### Sound
 
@@ -131,10 +139,57 @@ These functions allow you to customize the way the drawing calls will render on 
 
 ### Maths
 
+- `mat4(?arr:Array<Float>):Matrix`<br>Create a new 4x4 Matrix. This can be used to return an identity matrix with `mat4()` or load a matrix from 16 floats as a array.
+- `vec4(?x:Float=0,?y:Float,?z:Float,?w:Float):Vector4`<br>Create a new 4-components vector. This can be used to create a single vector which all values have the same float value with `vec4(1)` for example.
+- `vec3(?x:Float=0,?y:Float,?z:Float):Vector`<br>Create a new 3-components vector. This can be used to create a single vector which all values have the same float value with `vec3(1)` for example.
+- `quat(?x:Float=0,?y:Float,?z:Float,?w:Float):Quat`<br>Create a 4-components Quaternion that can be used to represent a 3D rotation.
+- `rnd(max:Float=1.0):Float`<br>Return a random Float number between 0 and the max specified (1 by default).
+- `random(max:Int):Int`<br>Return a random integer number between 0 and the max specified.
+abs(v:Float) : Float;
+
+### Standard math functions
+
+These are not documented as they are pretty straightforward. If you want some details you can them on [this page](https://api.haxe.org/Math.html)
+
+- `cos(v:Float) : Float`
+- `sin(v:Float) : Float`
+- `tan(v:Float) : Float`
+- `acos(v:Float) : Float`
+- `asin(v:Float) : Float`
+- `atan(v:Float) : Float`
+- `atan2(y:Float,x:Float) : Float`
+- `ceil(v:Float) : Float`
+- `floor(v:Float) : Float`
+- `round(v:Float) : Float`
+- `exp(v:Float) : Float`
+- `log(v:Float) : Float`
+- `min(a:Float,b:Float) : Float`
+- `max(a:Float,b:Float) : Float`
+- `imin(a:Int,b:Int) : Int`
+- `imax(a:Int,b:Int) : Int`
+- `pow(a:Float,b:Float) : Float`
+- `sqrt(v:Float) : Float`
+
 ### Buffer Object
+
+- `buf.length : Int`<br>The buffer length in number of bytes. Read only.
+- `buf.getI32(n:Int):Int`<br>Read the n-th int32 and returns it.
+- `buf.getF32(n:Int):Float`<br>Read the n-th float32 and returns it.
+- `buf.setI32(n:Int,v:Int)`<br>Set the n-th int32 value. Changing the buffer data will require setting it again for shaders.
+- `buf.setF32(n:Int,v:Float)`<br>Set the n-th float32 value. Changing the buffer data will require setting it again for shaders.
+- `buf.setVec(n:Int,v:Vec4)`<br>Shortcut to set the four consecutive Floats components of the Vec4
+- `buf.setMat(n:Int,m:Matrix)`<br>Shortcut to set the 16 consecutive Floats components of the Matrix.
+- `buf.setMat3x4(n:Int,m:Matrix)`<br>Shortcut to set the 12 consecutive Floats components of the Matrix.
+- `buf.getTexture(?fmt:Format):Texture`<br>Converts the buffer into a texture with the given format.
 
 ### Texture Object
 
+- `tex.width : Int`<br>The width in pixels of the texture. Read only.
+- `tex.height : Int`<br>The height in pixels of the texture. Read only.
+- `tex.format : Format`<br>The format of the texture. Read only.
+- `tex.filter(b:Bool)`<br>Change the filtering mode of the texture. When enable, the texture samples will use bilinear filtering. When disabled (default), it will return the nearest pixel.
+- `tex.wrap(b:Bool)`<br>Change the wrapping mode of the texture. When enable (default), sampling the texture outside of the [0-1] coordinates will wrap. When disabled, it will clamp to the border pixel.
+- `tex.isDisposed() : Bool`<br>Tells if the texture has been disposed (because its corresponding buffer has been modified).
 
 # Memory
 
