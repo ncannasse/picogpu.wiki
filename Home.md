@@ -303,7 +303,7 @@ Texture are images that are stored on the GPU that can be read, usually in the f
 In order to read a texture, you need first to add an image to the Memory bank #1. Open it and change from `Undef` to `Texture`. Choose a texture that is not too big for PicoGPU memory. Then add the following line in your `update()` function before the `draw()` and after the `setShader(0)`:
 
 ```haxe
-setParam("tex",loadTexture(0));
+setParam("tex",loadTexture(1));
 ```
 
 And change your fragment shader with the following code:
@@ -312,10 +312,37 @@ And change your fragment shader with the following code:
 @param var tex : Sampler2D;
 
 function fragment() {
-	outputColor = tex.get(vec2(0));
+	outputColor = tex.get(vec2(0,0));
 }
 ```
 
+This will change the color of your cube. However you will notice that the color is uniform. This is because for each pixel calculated by the fragment shader, we are only reading the top left pixel of the texture at (0,0). If we want to map the texture to our cube face, we need to use **texture coordinates** (also called *UV coordinates*).
+
+These can be written into variable by the **vertex shader** (one value per each vertex). They will then get *interpolated* for each pixel so you will get a unique per pixel value in the fragment shader. 
+
+Here's our final shader code:
+
+```haxe
+@input var pos : Vec3;
+@global var cameraViewProj : Mat4;
+
+var outputPosition : Vec4;
+var outputColor : Vec4;
+var uv : Vec2;
+
+function vertex() {
+	outputPosition = vec4(pos,1) * cameraViewProj;
+	uv = pos.zy + vec2(0.5);
+}
+
+@param var tex : Sampler2D;
+
+function fragment() {
+	outputColor = tex.get(uv);
+}
+```
+
+In order to correctly map all of the faces of your cube, you will need appropriate UV coordinates per vertex in your **vertexex buffer**.
 
 # Sound
 
