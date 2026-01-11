@@ -354,7 +354,7 @@ function fragment() {
 
 In order to correctly map all of the faces of your cube, you will need appropriate UV coordinates per vertex in your **vertexes buffer**.
 
-# Sound
+## Sound
 
 In order to synthetize sound & musics, you have a single function that allows you to assign a shader to one of the four sound channels:
 `setChannel(0,1)` will assign the shader 1 to the sound channel 0.
