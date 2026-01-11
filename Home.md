@@ -44,7 +44,7 @@ Please note that PicoGPU code is type checked, so you will get an error if you u
 
 When something is modified, the PicoGPU code will get executed. Then every frame the `update()` function will be called, so you can display one frame. Here's a small example that will simply clear the screen every frame:
 
-```
+```haxe
 var time = 0.;
 function update() {
     time += 1/60;
@@ -82,11 +82,13 @@ This is a complete list of the available API functions:
 - `loadTexture(buffer:Int):Texture`<br>Load the texture from the memory buffer at the given Memory index.
 - `loadStorage(name:String):Buffer`<br>Load a 256 bytes persistent storage buffer with the given unique name. This can be used to save your game progression. The buffer will be saved on the local browser/computer for all apps and can be read or written by other apps so make sure to have a unique specific name such as `author(game-name)`.
 
-### Log
+### System
 
 - `trace(arg1:*,?arg2:*,...)`<br>Output any number of values to the log. This will also display the current script line number.
 - `error(value:*)`<br>Output an error in red in the log. Do not repeat if the same error is already the latest log message.
 - `stop()`<br>Stop the app execution.
+- `time() : Float`<br>Return the time in seconds since the app started.
+- `date() : Float`<br>Return the current date in seconds since January 1st 1970.
 
 ### Shaders
 
@@ -110,6 +112,7 @@ This is a complete list of the available API functions:
 - `draw(buffer:Buffer)`<br>perform a draw call using the current selected shader and the given vertex buffer that contains vertex data. See [shaders](#shaders-1) to understand the structure of the buffer.
 - `draw(buffer:Buffer,index:Buffer)`<br>same a `draw(buffer)` but use a index buffer that will store three I32 for each triangle. This allows to reuse the vertices in several triangles without having them repeated in the vertex buffer.
 - `draw(buffer:Buffer,?index:Buffer,?startTri:Int=0,?drawTri:Int=-1)`<br>This is the complete signature of the `draw()` function, you can additionally draw a sub part of the buffer by specifying a starting triangle as `startTri` and the number of triangles to draw in `drawTri`
+- `drawText(text:String)`<br>This will create a buffer of glyphs with (position:XY,uv:UV) format and draw it on screen. Positions are in screen pixel format and needs to be converted to screen position, and UV are used to sample the global `textFont` texture. See the sample **TextHelloWorld** for a full sample.
 - `drawInstance(buffer:Buffer,instanceBuffer:Buffer,count:Int,?index:Buffer)`<br>This allows you to perform several draw in a single call. All `@perInstance` shader parameters are stored in the `instanceBuffer` and `count` tells how many instances to draw. See the `DrawInstanced` sample for a complete tutorial. The main advantage of `drawInstance` is better performances for static data that needs to be draw every frame.
 - `clear(color:Vec4)`<br>Clear the current target texture with the given RGBA color value.
 - `clearDS(?depth:Float,?stencil:Int)`<br>Clear, the depth and/or stencil values for the current target texture.
@@ -119,18 +122,25 @@ This is a complete list of the available API functions:
 These functions allow you to customize the way the drawing calls will render on the screen.
 
 - `cull(face:Int)`<br>Change the face culling for the draw calls. You can use `cull(0)` to disable culling, so your triangle will be draw from both faces, or `cull(1)` so that all forward facing triangles will be discarded, or `cull(-1)` to discard backward facing triangles.
+- `alpha(b:Bool)`<br>Enable or disable alpha blending (transparency). You can customize blending even further with the `blend()` function.
+- `clip(x:Int=0,y:Int=0,width:Int=-1,height:Int-1)`<br>Set a rectangle that will restrict all draw calls to this area. Every pixel outside will be discarded.
+- `depth(b:Bool)`<br>Enable or disable depth comparison. When enabled, fragment pixels which have a higher Z will be discarded if there was a previous pixel with same or lower Z (more in front of the camera). When disabled, all pixels are always drawn and the draw call doesn't write into the depth buffer. You can customize even further with the `depthComp` function.
+- `showTexture(tex:Texture)`<br>After finishing the update, will display the given texture on screen instead of the default output. This can be used as a shortcut to show a texture without a draw() or for debugging purposes to display what was draw into a render target.
+
+### Advanced configuration
+
+These functions allow you to further configuration the graphics rendering, but are more advanced/complex:
+
 - `blend(src:Blend,dst:Blend)`<br>change the blending between the source (your shader pixel) and the destination (the target pixel it blends with).<br>
   This will do the formula `outputColor = shaderPixel * srcBlend + currentPixel * dstBlend`.<br>
   For instance to have opaque pixels, you can do `blend(Blend.ONE,Blend.ZERO)` which will do `outputColor = shaderPixel * 1 + currentPixel * 0 = shaderPixel`.<br>
   Or if you want to perform transparency based on the alpha value of your shader pixel, use `blend(Blend.SRC_ALPHA,Blend.ONE_MINUS_SRC_ALPHA)` which will do `outputColor = shaderPixel * shaderPixel.a + currentPixel * (1 - shaderPixel.a)`.<br>
   There are many other combinations available with the different blending values.
+- `depthComp(comp:Compare,write:Bool=true)`<br>Set the depth comparison function, which will tell how to discard pixels. Also indicate if the draw call will or will not write into the depth buffer.
 - `colorMask(mask:Int)`<br>Change which RGBA channels are written in the output texture. For instance `colorMask(1)` will only write the red channel, `colorMask(10)` will write the alpha (8) and green (2) channels, and `colorMask(15)` will write all RGBA channels.
-- `clip(x:Int=0,y:Int=0,width:Int=-1,height:Int-1)`<br>Set a rectangle that will restrict all draw calls to this area. Every pixel outside will be discarded.
-- `depth(comp:Compare,write:Bool=true)`<br>
-- `setTarget(?t:Texture,?depth:Buffer)`<br>Change the rendering so all further draw operations are done on the target texture. If `depth` is specified, then this will also attach a depth buffer to the target texture.<br>Use `setTarget()` to return to the drawing on screen and default depth buffer.
-- `showTexture(tex:Texture)`<br>After finishing the update, will display the given texture on screen instead of the default output. This can be used as a shortcut to show a texture without a draw() or for debugging purposes to display what was draw into a render target.
 - `stencil(op:StencilOp,fail:StencilOp,pass:StencilOp,front:Bool=true)`<br>Change the stencil operations for one of the two faces. Stencil operation are a complex but powerful way to display or hide some pixels based on previous draw calls. We won't document here the details on how to use stencil in details, but you can easily find some tutorials on the web.
 - `stencilFunc(comp:Compare,reference:Int=0,readMask:Int=0xFF,writeMask:Int=0xFF)`)`<br>Change the stencil comparison function, reference value and read & write bit masks.
+- `setTarget(?t:Texture,?depth:Buffer)`<br>Change the rendering so all further draw operations are done on the target texture. If `depth` is specified, then this will also attach a depth buffer to the target texture.<br>Use `setTarget()` to return to the drawing on screen and default depth buffer.
  
 
 ### Sound
