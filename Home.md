@@ -4,7 +4,7 @@ Pico GPU is a 300KB memory GPU intended to learn, experiment and have fun with s
 
 <img width="640" height="480" alt="image" src="https://github.com/user-attachments/assets/252542a2-fb4d-48bd-a4f9-e15ec9916a24" />
 
-# Specifications
+## Specifications
 
 Pico GPU specification are:
 - 640x480 resolution at 60FPS, with 24 bit depth and 8 bit stencil
@@ -17,7 +17,7 @@ Pico GPU specification are:
 - save & load as a 640x480 PNG screenshot that contains all your data
 - share your apps with the community!
 
-# Introduction
+## Introduction
 
 In order to get started with Pico GPU, let's explain the main interface elements first (see picture above);
 
@@ -30,7 +30,7 @@ In order to get started with Pico GPU, let's explain the main interface elements
 - **Run** : you can press `F5` to run your app at any time, it will start immediately. Use `Esc` to exit and return to edit mode. Using Ctrl+F5 can start it in fullscreen (if run with HashLink).
 - **Save/Load** : you can load & save your app as a PNG file that will contain all your app source data. If you want to Save as a new file you can hold Ctrl when clicking Save. You can also use Ctrl+S at any time to save your app.
 
-# Code
+## Code
 
 The code input follows the [Haxe](https://haxe.org) syntax and is run using the [HScript](https://github.com/HaxeFoundation/hscript) interpreter.
 
@@ -72,7 +72,7 @@ In order to know what are the functions you can use, you have access to the foll
 
 When saving, the `function screenshot() {}` function will be called instead of `update()` if it exists, allowing you to display a custom screen that will be used for your save PNG.
 
-# Code API
+## Code API
 
 This is a complete list of the available API functions:
 
@@ -201,7 +201,7 @@ These are not documented as they are pretty straightforward. If you want some de
 - `tex.wrap(b:Bool)`<br>Change the wrapping mode of the texture. When enable (default), sampling the texture outside of the [0-1] coordinates will wrap. When disabled, it will clamp to the border pixel.
 - `tex.isDisposed() : Bool`<br>Tells if the texture has been disposed (because its corresponding buffer has been modified).
 
-# Memory
+## Memory
 
 PicoGPU allows to create up to 16 cpu-gpu data banks, with up to 300KB of total memory.
 These data banks can be used:
@@ -234,7 +234,7 @@ Once a memory bank is loaded, you can read/write it with CPU code `setI32/setF32
 
 When drawing, your buffer memory layout must match your shader input. So if you have two inputs `@input var pos : Vec3` and `@input var uv : Vec2` then you need to have 5 float32 per pertex, in the order declared in your shader. For index buffers, it's one I32 per index.
 
-# Shaders
+## Shaders
 
 This is a simple shader:
 
