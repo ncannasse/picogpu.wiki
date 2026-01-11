@@ -1,6 +1,6 @@
 # Pico GPU
 
-Pico GPU is a 300KB memory GPU intended to learn, experiment and have fun with shaders. It is perfect to easily create small demos or games involving 3D rendering.
+Pico GPU is a 300KB memory GPU intended to learn, experiment and have fun with shaders. It is perfect to easily create small demos or games involving 3D rendering. It can also perform GPU based sound synthesis.
 
 <img width="640" height="480" alt="image" src="https://github.com/user-attachments/assets/252542a2-fb4d-48bd-a4f9-e15ec9916a24" />
 
